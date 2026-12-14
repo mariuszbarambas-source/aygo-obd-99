@@ -1,20 +1,4 @@
-name: Build Aygo OBD2 APK            
-
-
-on:
-  push:
-    branches: [ main ]
-  workflow_dispatch:
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
-
-  
-  
+name: Build Aygo OBD2 APK
 
 on:
   push:
@@ -35,7 +19,14 @@ jobs:
           channel: stable
       - name: Przygotuj projekt i uprawnienia Android
         run: |
-          cp lib/main.dart /tmp/main.dart
+          SRC=$(find . -maxdepth 3 -name "*.dart" | head -n 1)
+          if [ -z "$SRC" ]; then
+            echo "BLAD: W repozytorium nie ma zadnego pliku .dart!"
+            exit 1
+          fi
+          echo "Znaleziono kod aplikacji w: $SRC"
+          cp "$SRC" /tmp/main.dart
+          find . -maxdepth 1 ! -name '.' ! -name '.git' ! -name '.github' -exec rm -rf {} +
           flutter create --platforms=android --org=pl.aygo --project-name=aygo_shift .
           mv /tmp/main.dart lib/main.dart
           flutter pub add flutter_bluetooth_classic_serial wakelock_plus permission_handler
