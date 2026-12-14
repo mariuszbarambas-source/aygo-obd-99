@@ -1,4 +1,7 @@
 name: Build Aygo OBD2 APK
+steps:
+  - uses: actions/checkout@v4
+  - uses: subosito/flutter-action@v2
 
 on:
   push:
